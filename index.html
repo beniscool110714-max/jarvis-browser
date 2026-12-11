@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. — Stark Systems</title>
+<style>
+:root {
+  --blue:#20cfff;
+  --blue2:#0879ff;
+  --bg:#050b13;
+  --panel:rgba(10,25,40,.88);
+  --line:rgba(32,207,255,.25);
+  --text:#e7f7ff;
+  --muted:#7e9bad;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:
+  radial-gradient(ellipse at 50% -20%,#123b59 0%,transparent 55%),
+  linear-gradient(135deg,#030810,#071321 55%,#02070d);
+  color:var(--text);font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;overflow-x:hidden;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;
+  background-image:linear-gradient(rgba(32,207,255,.12) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(32,207,255,.12) 1px,transparent 1px);
+  background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{
+  height:68px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 25px;border-bottom:1px solid var(--line);
+  background:rgba(3,10,18,.82);position:sticky;top:0;z-index:5;
+  backdrop-filter:blur(15px);
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:bold;letter-spacing:3px}
+.brand-icon{
+  width:36px;height:36px;border:1px solid var(--blue);border-radius:50%;
+  display:grid;place-items:center;color:var(--blue);box-shadow:0 0 18px #0879ff66;
+}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:4px}
+.top-right{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:12px}
+.status-dot{display:inline-block;width:8px;height:8px;background:#38efad;border-radius:50%;margin-right:7px;box-shadow:0 0 10px #38efad}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.sidebar{border-right:1px solid var(--line);padding:23px 14px;background:rgba(4,13,23,.62)}
+.side-label{font-size:9px;letter-spacing:2px;color:#52768b;margin:18px 10px 9px}
+.nav{
+  display:flex;align-items:center;gap:12px;width:100%;padding:12px;
+  border:1px solid transparent;background:transparent;color:#91aebe;
+  text-align:left;border-radius:7px;margin:3px 0;font-size:13px;
+}
+.nav:hover,.nav.active{color:var(--blue);border-color:var(--line);background:#0b2639}
+.nav span:first-child{width:18px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:45px;padding:13px;border:1px solid var(--line);border-radius:8px;background:#071724}
+.sidebar-bottom small{color:var(--muted);font-size:10px}
+.sidebar-bottom strong{display:block;color:#40e3ff;font-size:12px;margin-top:7px}
+main{padding:25px 30px;max-width:1500px;width:100%;margin:auto}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.eyebrow{color:var(--blue);font-size:10px;letter-spacing:3px}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:3px;margin:8px 0}
+.sub{color:var(--muted);font-size:12px}
+.panel{
+  background:linear-gradient(145deg,rgba(13,34,51,.92),rgba(5,15,26,.94));
+  border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 10px 40px #0005,inset 0 0 30px #0b5a7a0b;
+}
+.hero{display:grid;grid-template-columns:1fr 260px;gap:20px;padding:22px;align-items:center}
+.search-title{font-size:12px;letter-spacing:2px;color:#9ac6d9;margin-bottom:13px}
+.searchbar{
+  display:flex;gap:8px;background:#020a12;border:1px solid #1a6682;
+  padding:7px;border-radius:8px;box-shadow:0 0 22px #00bfff16;
+}
+.searchbar input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;padding:10px;font-size:14px}
+.action{
+  border:1px solid #168db5;color:#bcefff;background:#0b2c40;
+  padding:10px 15px;border-radius:6px;font-size:11px;letter-spacing:1px;
+}
+.action:hover{background:#105174;box-shadow:0 0 16px #00bfff33}
+.action.primary{background:linear-gradient(100deg,#0879b5,#0754a4);color:white}
+.search-hint{color:#67889a;font-size:10px;margin-top:10px}
+.core-wrap{display:flex;justify-content:center;align-items:center;min-height:180px}
+.core{
+  width:155px;height:155px;border-radius:50%;position:relative;
+  display:grid;place-items:center;
+  border:1px solid #23cfff88;
+  box-shadow:0 0 25px #00bfff33,inset 0 0 25px #00bfff22;
+  animation:pulse 4s ease-in-out infinite;
+}
+.core:before,.core:after{
+  content:"";position:absolute;border:1px solid #26cfff66;border-radius:50%;
+  inset:10px;animation:spin 12s linear infinite;
+}
+.core:after{inset:-9px;border-style:dashed;animation:spin 22s linear infinite reverse}
+.core-inner{width:82px;height:82px;border-radius:50%;border:2px solid var(--blue);
+  display:grid;place-items:center;color:var(--blue);font-size:28px;
+  box-shadow:0 0 25px #00bfff66,inset 0 0 20px #00bfff33}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{box-shadow:0 0 45px #00bfff55,inset 0 0 35px #00bfff33}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:17px}
+.stat{padding:16px}
+.stat-label{font-size:9px;color:var(--muted);letter-spacing:2px}
+.stat-value{font-size:22px;color:var(--blue);margin-top:9px}
+.stat-note{font-size:10px;color:#68899b;margin-top:5px}
+.content-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:15px;margin-top:17px}
+.block{padding:18px}
+.block-title{font-size:11px;letter-spacing:2px;color:#b4e9fb;margin-bottom:15px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.site{
+  border:1px solid var(--line);background:#081a29;color:#b8d9e8;
+  border-radius:7px;padding:14px 8px;text-align:center;font-size:11px;
+}
+.site:hover{border-color:var(--blue);color:var(--blue);background:#0c2c41}
+.site b{display:block;font-size:20px;margin-bottom:8px}
+.activity{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #183447;font-size:11px;color:#a4bdca}
+.activity:last-child{border:0}
+.activity i{width:7px;height:7px;background:var(--blue);border-radius:50%;margin-top:4px;flex:none}
+.activity small{display:block;color:#66889b;margin-top:4px}
+.bookmark-list{display:grid;gap:8px}
+.bookmark{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:10px;background:#081b2a;border:1px solid #15394e;border-radius:6px;
+  font-size:11px;
+}
+.bookmark a{color:#aeeaff;text-decoration:none;overflow:hidden;text-overflow:ellipsis}
+.bookmark button{background:transparent;border:0;color:#7293a5}
+.footer{padding:20px 0;color:#547488;font-size:9px;letter-spacing:1px;text-align:center}
+.modal-bg{
+  display:none;position:fixed;inset:0;background:#000b;z-index:20;
+  align-items:center;justify-content:center;padding:15px;
+}
+.modal{width:min(480px,100%);padding:22px}
+.modal h2{font-size:16px;letter-spacing:2px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}
+select{background:#071a29;color:#bcefff;border:1px solid var(--line);padding:7px;border-radius:5px}
+.switch{accent-color:#14bce9}
+.escape-screen{
+  display:none;position:fixed;inset:0;z-index:50;background:#020810;
+  align-items:center;justify-content:center;text-align:center;
+}
+.escape-screen h1{color:var(--blue);letter-spacing:8px}
+.escape-screen p{color:#66899b;font-size:12px}
+.escape-screen button{margin-top:20px}
+.toast{
+  position:fixed;bottom:22px;right:22px;background:#0b2b40;
+  border:1px solid var(--blue);padding:12px 17px;border-radius:7px;
+  color:#d8f8ff;font-size:12px;display:none;z-index:80;
+  box-shadow:0 0 20px #00bfff33;
+}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:flex;overflow:auto;gap:5px;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
+  .side-label,.sidebar-bottom{display:none}
+  .nav{white-space:nowrap;width:auto;margin:0}
+  main{padding:18px}
+  .hero{grid-template-columns:1fr}
+  .core-wrap{min-height:145px}
+  .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .topbar{padding:0 13px}.top-right{gap:8px;font-size:10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main{padding:14px}
+  .searchbar{flex-wrap:wrap}
+  .searchbar input{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">J</div>
+    <div>J.A.R.V.I.S.<small>STARK INDUSTRIES • PERSONAL SYSTEM</small></div>
+  </div>
+  <div class="top-right">
+    <span><i class="status-dot"></i>ALL SYSTEMS ONLINE</span>
+    <span id="topClock">--:--:--</span>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <button class="nav active" onclick="showSection('home')"><span>⌂</span> Command Center</button>
+  <button class="nav" onclick="focusSearch()"><span>⌕</span> Web Launcher</button>
+  <button class="nav" onclick="showSection('bookmarks')"><span>☆</span> Bookmarks</button>
+  <button class="nav" onclick="showSection('activity')"><span>◷</span> Activity Log</button>
+  <button class="nav" onclick="openSettings()"><span>⚙</span> System Settings</button>
+  <div class="sidebar-bottom">
+    <small>ASSISTANT STATUS</small>
+    <strong>JARVIS ONLINE</strong>
+    <small>Interface mode: Personal</small>
+  </div>
+</aside>
+
+<main>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">STARK INDUSTRIES / INTERFACE 01</div>
+      <h1 id="greeting">GOOD DAY, SIR.</h1>
+      <div class="sub" id="dateText">Initializing date...</div>
+    </div>
+    <button class="action" onclick="openSettings()">⚙ SETTINGS</button>
+  </div>
+
+  <section class="panel hero" id="homeSection">
+    <div>
+      <div class="search-title">◈ JARVIS UNIVERSAL WEB LAUNCHER</div>
+      <div class="searchbar">
+        <input id="webInput" placeholder="Enter a website or search the web..." autocomplete="off">
+        <button class="action primary" onclick="goToWebsite()">LAUNCH ↗</button>
+        <button class="action" onclick="voiceSearch()" title="Voice search">🎙</button>
+      </div>
+      <div class="search-hint">ENTER to launch • SHIFT + E for interface overlay • Use a web address or type a search</div>
+    </div>
+    <div class="core-wrap">
+      <div class="core"><div class="core-inner">J</div></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="panel stat"><div class="stat-label">SYSTEM STATUS</div><div class="stat-value">ONLINE</div><div class="stat-note">Interface operational</div></div>
+    <div class="panel stat"><div class="stat-label">LOCAL TIME</div><div class="stat-value" id="timeStat">--:--</div><div class="stat-note">Your device clock</div></div>
+    <div class="panel stat"><div class="stat-label">SAVED SITES</div><div class="stat-value" id="bookmarkCount">0</div><div class="stat-note">Personal bookmarks</div></div>
+    <div class="panel stat"><div class="stat-label">LAUNCHES</div><div class="stat-value" id="launchCount">0</div><div class="stat-note">This browser session</div></div>
+  </section>
+
+  <section class="content-grid" id="quickSection">
+    <div class="panel block">
+      <div class="block-title">◈ QUICK ACCESS NETWORK</div>
+      <div class="quick-grid">
+        <button class="site" onclick="openSite('https://www.google.com')"><b>G</b>Google</button>
+        <button class="site" onclick="openSite('https://www.youtube.com')"><b>▶</b>YouTube</button>
+        <button class="site" onclick="openSite('https://chatgpt.com')"><b>✳</b>ChatGPT</button>
+        <button class="site" onclick="openSite('https://github.com')"><b>⌘</b>GitHub</button>
+        <button class="site" onclick="openSite('https://www.wikipedia.org')"><b>W</b>Wikipedia</button>
+        <button class="site" onclick="openSite('https://www.nasa.gov')"><b>✦</b>NASA</button>
+        <button class="site" onclick="openSite('https://www.google.com/maps')"><b>⌖</b>Maps</button>
+        <button class="site" onclick="openSite('https://www.reddit.com')"><b>◉</b>Reddit</button>
+        <button class="site" onclick="openSite('https://www.twitch.tv')"><b>◉</b>Twitch</button>
+      </div>
+    </div>
+    <div class="panel block">
+      <div class="block-title">◈ SYSTEM ACTIVITY</div>
+      <div id="activityList">
+        <div class="activity"><i></i><div>JARVIS interface initialized<small>System startup</small></div></div>
+        <div class="activity"><i></i><div>Web launcher ready<small>Awaiting command</small></div></div>
+        <div class="activity"><i></i><div>Personal dashboard online<small>All interface modules loaded</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel block" id="bookmarksSection" style="margin-top:16px">
+    <div class="section-head">
+      <div class="block-title" style="margin:0">☆ YOUR BOOKMARKS</div>
+      <button class="action" onclick="addBookmark()">+ ADD SITE</button>
+    </div>
+    <div class="bookmark-list" id="bookmarkList">
+      <div class="sub">No bookmarks yet. Add a website to save it here.</div>
+    </div>
+  </section>
+
+  <section class="panel block" id="activitySection" style="margin-top:16px;display:none">
+    <div class="block-title">◈ FULL ACTIVITY LOG</div>
+    <div id="fullActivity">No activity yet.</div>
+  </section>
+
+  <div class="footer">J.A.R.V.I.S. PERSONAL INTERFACE • STARK SYSTEMS • VERSION 2.0</div>
+</main>
+</div>
+
+<div class="modal-bg" id="settingsModal">
+  <div class="panel modal">
+    <div class="section-head">
+      <h2>JARVIS SYSTEM SETTINGS</h2>
+      <button class="action" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="setting-row"><span>Interface glow</span><input class="switch" type="checkbox" id="glowSetting" checked></div>
+    <div class="setting-row"><span>24-hour clock</span><input class="switch" type="checkbox" id="clockSetting"></div>
+    <div class="setting-row"><span>Confirm website launch</span><input class="switch" type="checkbox" id="confirmSetting"></div>
+    <div class="setting-row"><span>Search engine</span>
+      <select id="engineSetting"><option value="google">Google</option><option value="bing">Bing</option><option value="duck">DuckDuckGo</option></select>
+    </div>
+    <div class="setting-row"><span>Interface accent</span>
+      <select id="colorSetting">
+        <option value="#20cfff">Stark Blue</option>
+        <option value="#39e6a4">Reactor Green</option>
+        <option value="#b38cff">Violet</option>
+        <option value="#ffb44a">Amber</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:18px">
+      <button class="action primary" onclick="saveSettings()">SAVE SETTINGS</button>
+      <button class="action" onclick="resetSettings()">RESET</button>
+    </div>
+  </div>
+</div>
+
+<div class="escape-screen" id="escapeScreen">
+  <div>
+    <div class="brand-icon" style="margin:auto;width:65px;height:65px;font-size:28px">J</div>
+    <h1>J.A.R.V.I.S.</h1>
+    <p>INTERFACE OVERLAY ACTIVE</p>
+    <p>Press ESC to return to the command center.</p>
+    <button class="action primary" onclick="closeEscape()">RETURN TO SYSTEM</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let launches = 0;
+let activity = [];
+let settings = {
+  glow:true, clock:false, confirm:false, engine:"google", color:"#20cfff"
+};
+
+function notify(message){
+  $("toast").textContent=message;
+  $("toast").style.display="block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>$("toast").style.display="none",2600);
+}
+function tick(){
+  const now=new Date();
+  const time=now.toLocaleTimeString([],{
+    hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:!settings.clock
+  });
+  $("topClock").textContent=time;
+  $("timeStat").textContent=now.toLocaleTimeString([],{
+    hour:"2-digit",minute:"2-digit",hour12:!settings.clock
+  });
+  $("dateText").textContent=now.toLocaleDateString([],{
+    weekday:"long",year:"numeric",month:"long",day:"numeric"
+  });
+  const hour=now.getHours();
+  $("greeting").textContent=hour<12?"GOOD MORNING, SIR.":hour<18?"GOOD AFTERNOON, SIR.":"GOOD EVENING, SIR.";
+}
+setInterval(tick,1000);tick();
+
+function addActivity(message){
+  const time=new Date().toLocaleTimeString();
+  activity.unshift({message,time});
+  activity=activity.slice(0,30);
+  const html=activity.map(a=>`<div class="activity"><i></i><div>${escapeHTML(a.message)}<small>${a.time}</small></div></div>`).join("");
+  $("activityList").innerHTML=html;
+  $("fullActivity").innerHTML=html;
+}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function normalizeAddress(value){
+  value=value.trim();
+  if(!value)return null;
+  if(/\s/.test(value)||!value.includes(".")){
+    const engines={
+      google:"https://www.google.com/search?q=",
+      bing:"https://www.bing.com/search?q=",
+      duck:"https://duckduckgo.com/?q="
+    };
+    return engines[settings.engine]+encodeURIComponent(value);
+  }
+  if(!/^https?:\/\//i.test(value))value="https://"+value;
+  try{
+    const url=new URL(value);
+    if(!url.hostname.includes("."))return null;
+    return url.href;
+  }catch{return null;}
+}
+function goToWebsite(){
+  const value=$("webInput").value;
+  const url=normalizeAddress(value);
+  if(!url){notify("Please enter a website or search term.");return;}
+  if(settings.confirm&&!confirm("JARVIS is ready to open:\n"+url))return;
+  openSite(url);
+}
+function openSite(url){
+  const tab=window.open(url,"_blank","noopener,noreferrer");
+  if(!tab){notify("Your browser blocked the new tab. Allow pop-ups for this site.");return;}
+  launches++;
+  $("launchCount").textContent=launches;
+  addActivity("Website launched: "+url);
+  notify("Website launch requested.");
+}
+$("webInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter")goToWebsite();
+});
+
+function focusSearch(){
+  $("webInput").focus();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function addBookmark(){
+  let value=prompt("Enter the website address to bookmark:");
+  if(!value)return;
+  const url=normalizeAddress(value);
+  if(!url){notify("That address could not be recognized.");return;}
+  let list=JSON.parse(localStorage.getItem("jarvisBookmarks")||"[]");
+  if(list.some(x=>x.url===url)){notify("Already bookmarked.");return;}
+  list.push({url,name:new URL(url).hostname});
+  localStorage.setItem("jarvisBookmarks",JSON.stringify(list));
+  renderBookmarks();
+  addActivity("Bookmark saved: "+url);
+  notify("Bookmark saved.");
+}
+function removeBookmark(url){
+  let list=JSON.parse(localStorage.getItem("jarvisBookmarks")||"[]");
+  list=list.filter(x=>x.url!==url);
+  localStorage.setItem("jarvisBookmarks",JSON.stringify(list));
+  renderBookmarks();
+}
+function renderBookmarks(){
+  const list=JSON.parse(localStorage.getItem("jarvisBookmarks")||"[]");
+  $("bookmarkCount").textContent=list.length;
+  $("bookmarkList").innerHTML=list.length?list.map(x=>
+    `<div class="bookmark"><a href="${escapeHTML(x.url)}" target="_blank" rel="noopener">${escapeHTML(x.name)}</a><button onclick="removeBookmark('${escapeHTML(x.url)}')">REMOVE</button></div>`
+  ).join(""):'<div class="sub">No bookmarks yet. Add a website to save it here.</div>';
+}
+renderBookmarks();
+
+function showSection(section){
+  $("activitySection").style.display=section==="activity"?"block":"none";
+  if(section==="bookmarks")$("bookmarksSection").scrollIntoView({behavior:"smooth"});
+  else if(section==="activity")$("activitySection").scrollIntoView({behavior:"smooth"});
+  else if(section==="home")window.scrollTo({top:0,behavior:"smooth"});
+  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+  const buttons=[...document.querySelectorAll(".nav")];
+  const index={home:0,bookmarks:2,activity:3}[section];
+  if(index!==undefined)buttons[index].classList.add("active");
+}
+function openSettings(){
+  $("settingsModal").style.display="flex";
+  $("glowSetting").checked=settings.glow;
+  $("clockSetting").checked=settings.clock;
+  $("confirmSetting").checked=settings.confirm;
+  $("engineSetting").value=settings.engine;
+  $("colorSetting").value=settings.color;
+}
+function closeSettings(){$("settingsModal").style.display="none";}
+function saveSettings(){
+  settings={
+    glow:$("glowSetting").checked,
+    clock:$("clockSetting").checked,
+    confirm:$("confirmSetting").checked,
+    engine:$("engineSetting").value,
+    color:$("colorSetting").value
+  };
+  localStorage.setItem("jarvisSettings",JSON.stringify(settings));
+  applySettings();closeSettings();notify("Settings saved.");
+}
+function applySettings(){
+  document.documentElement.style.setProperty("--blue",settings.color);
+  document.body.style.filter=settings.glow?"none":"saturate(.7)";
+  tick();
+}
+function resetSettings(){
+  settings={glow:true,clock:false,confirm:false,engine:"google",color:"#20cfff"};
+  localStorage.setItem("jarvisSettings",JSON.stringify(settings));
+  applySettings();openSettings();notify("Settings reset.");
+}
+try{
+  const saved=JSON.parse(localStorage.getItem("jarvisSettings")||"null");
+  if(saved)settings={...settings,...saved};
+}catch{}
+applySettings();
+
+function voiceSearch(){
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){notify("Voice search is not supported in this browser.");return;}
+  const recognition=new Speech();
+  recognition.lang="en-US";
+  recognition.onstart=()=>notify("Listening for your command...");
+  recognition.onresult=e=>{
+    $("webInput").value=e.results[0][0].transcript;
+    goToWebsite();
+  };
+  recognition.onerror=()=>notify("Voice search could not start.");
+  recognition.start();
+}
+function closeEscape(){$("escapeScreen").style.display="none";}
+document.addEventListener("keydown",e=>{
+  if(e.shiftKey&&e.key.toLowerCase()==="e"){
+    e.preventDefault();$("escapeScreen").style.display="flex";
+  }
+  if(e.key==="Escape")closeEscape();
+});
+addActivity("JARVIS systems initialized.");
+</script>
+</body>
+</html>
